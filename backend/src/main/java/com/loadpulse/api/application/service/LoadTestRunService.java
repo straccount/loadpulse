@@ -11,10 +11,6 @@ import com.loadpulse.api.domain.model.LoadTestConfig;
 import com.loadpulse.api.domain.model.LoadTestRun;
 import com.loadpulse.api.infrastructure.persistence.LoadTestConfigJpaRepository;
 import com.loadpulse.api.infrastructure.persistence.LoadTestRunJpaRepository;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
-
-import com.loadpulse.api.domain.model.LoadTestStatus;
 
 @Service
 public class LoadTestRunService {

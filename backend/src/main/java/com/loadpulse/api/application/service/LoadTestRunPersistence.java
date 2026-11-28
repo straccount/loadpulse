@@ -3,6 +3,7 @@ package com.loadpulse.api.application.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.loadpulse.api.application.dto.LoadTestResult;
 import com.loadpulse.api.domain.model.LoadTestConfig;
 import com.loadpulse.api.domain.model.LoadTestRun;
 import com.loadpulse.api.infrastructure.persistence.LoadTestRunJpaRepository;
@@ -27,10 +28,24 @@ public class LoadTestRunPersistence {
     }
 
     @Transactional
-    public void complete(Long runId, LoadTestEngine.LoadTestResult result) {
+    public void complete(Long runId, LoadTestResult result) {
 
         LoadTestRun run = repository.findById(runId).orElseThrow();
-        run.setResults(result.totalRequests(),result.successfulRequests(), result.failedRequests());
+
+        run.setResults(result.totalRequests(), result.successfulRequests(), result.failedRequests());
+
+        var metrics = result.metrics();
+
+        run.setPerformanceMetrics(
+                metrics.avgLatencyMs(),
+                metrics.p50LatencyMs(),
+                metrics.p95LatencyMs(),
+                metrics.p99LatencyMs(),
+                metrics.throughputRps(),
+                metrics.errorRate(),
+                metrics.executionDurationMs()
+        );
+
         run.complete();
     }
 

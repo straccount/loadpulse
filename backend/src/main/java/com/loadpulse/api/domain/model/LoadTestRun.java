@@ -45,6 +45,27 @@ public class LoadTestRun {
     @Column(name = "version", nullable = false)
     private Long version;
 
+    @Column(name = "avg_latency_ms")
+    private Double avgLatencyMs;
+
+    @Column(name = "p50_latency_ms")
+    private Double p50LatencyMs;
+
+    @Column(name = "p95_latency_ms")
+    private Double p95LatencyMs;
+
+    @Column(name = "p99_latency_ms")
+    private Double p99LatencyMs;
+
+    @Column(name = "throughput_rps")
+    private Double throughputRps;
+
+    @Column(name = "error_rate")
+    private Double errorRate;
+
+    @Column(name = "execution_duration_ms")
+    private Long executionDurationMs;
+
     protected LoadTestRun() {
     }
 
@@ -131,6 +152,34 @@ public class LoadTestRun {
         return failedRequests;
     }
 
+    public Double getAvgLatencyMs() {
+    return avgLatencyMs;
+    }
+
+    public Double getP50LatencyMs() {
+        return p50LatencyMs;
+    }
+
+    public Double getP95LatencyMs() {
+        return p95LatencyMs;
+    }
+
+    public Double getP99LatencyMs() {
+        return p99LatencyMs;
+    }
+
+    public Double getThroughputRps() {
+        return throughputRps;
+    }
+
+    public Double getErrorRate() {
+        return errorRate;
+    }
+
+    public Long getExecutionDurationMs() {
+        return executionDurationMs;
+    }
+
     public void setResults(
         long totalRequests,
         long successfulRequests,
@@ -150,4 +199,36 @@ public class LoadTestRun {
     this.successfulRequests = successfulRequests;
     this.failedRequests = failedRequests;
     }
+
+    public void setPerformanceMetrics(
+        double avgLatencyMs,
+        double p50LatencyMs,
+        double p95LatencyMs,
+        double p99LatencyMs,
+        double throughputRps,
+        double errorRate,
+        long executionDurationMs) {
+
+    if (avgLatencyMs < 0 ||
+        p50LatencyMs < 0 ||
+        p95LatencyMs < 0 ||
+        p99LatencyMs < 0 ||
+        throughputRps < 0 ||
+        errorRate < 0 ||
+        errorRate > 100 ||
+        executionDurationMs < 0) {
+
+        throw new IllegalArgumentException(
+            "Invalid performance metrics"
+        );
+    }
+
+    this.avgLatencyMs = avgLatencyMs;
+    this.p50LatencyMs = p50LatencyMs;
+    this.p95LatencyMs = p95LatencyMs;
+    this.p99LatencyMs = p99LatencyMs;
+    this.throughputRps = throughputRps;
+    this.errorRate = errorRate;
+    this.executionDurationMs = executionDurationMs;
+    }   
 }

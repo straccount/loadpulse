@@ -2,12 +2,8 @@ package com.loadpulse.api.application.service;
 
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
-
-import com.loadpulse.api.domain.model.LoadTestRun;
-import com.loadpulse.api.infrastructure.persistence.LoadTestRunJpaRepository;
 
 @Service
 public class LoadTestWorker {
