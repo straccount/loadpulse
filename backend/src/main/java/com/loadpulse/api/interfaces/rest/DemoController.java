@@ -11,8 +11,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/demo")
 public class DemoController {
 
+     
     @GetMapping("/ping")
     public Map<String, Object> ping() {
         return Map.of("status", "OK", "timestamp", OffsetDateTime.now().toString());
     }
+    
+    /*
+    @GetMapping("/ping")
+    public ResponseEntity<String> ping() {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Simulated service unavailable");
+    }*/
 }
