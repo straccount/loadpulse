@@ -1,6 +1,5 @@
 package com.loadpulse.api.application.service;
 
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,6 +8,7 @@ import com.loadpulse.api.application.exception.LoadTestConfigNotFoundException;
 import com.loadpulse.api.application.exception.LoadTestRunNotFoundException;
 import com.loadpulse.api.domain.model.LoadTestConfig;
 import com.loadpulse.api.domain.model.LoadTestRun;
+import com.loadpulse.api.domain.model.LoadTestStatus;
 import com.loadpulse.api.infrastructure.persistence.LoadTestConfigJpaRepository;
 import com.loadpulse.api.infrastructure.persistence.LoadTestRunJpaRepository;
 
@@ -17,16 +17,16 @@ public class LoadTestRunService {
 
     private final LoadTestRunJpaRepository runRepository;
     private final LoadTestConfigJpaRepository configRepository;
-    private final ApplicationEventPublisher eventPublisher;
+    private final LoadTestOutboxService outboxService;
 
     public LoadTestRunService(
             LoadTestRunJpaRepository runRepository,
             LoadTestConfigJpaRepository configRepository,
-            ApplicationEventPublisher eventPublisher) {
+            LoadTestOutboxService outboxService) {
 
         this.runRepository = runRepository;
         this.configRepository = configRepository;
-        this.eventPublisher = eventPublisher;
+        this.outboxService = outboxService;
     }
 
     @Transactional
@@ -45,10 +45,12 @@ public class LoadTestRunService {
     @Transactional
     public LoadTestRunResponse start(Long runId) {
 
-        LoadTestRun run = runRepository.findById(runId).orElseThrow(() -> new LoadTestRunNotFoundException(runId));
-        run.start();
-        runRepository.saveAndFlush(run);
-        eventPublisher.publishEvent(new LoadTestStartedEvent(runId));
+        LoadTestRun run = runRepository.findByIdForUpdate(runId) .orElseThrow(() -> new LoadTestRunNotFoundException(runId));
+        if (run.getStatus() != LoadTestStatus.PENDING) {
+            throw new IllegalStateException( "Only pending tests can be scheduled" );
+        }
+        outboxService.register(runId);
         return LoadTestRunResponse.from(run);
-    }    
+    }
+
 }

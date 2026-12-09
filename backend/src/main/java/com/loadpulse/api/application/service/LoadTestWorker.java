@@ -1,42 +1,32 @@
 package com.loadpulse.api.application.service;
 
-import org.springframework.scheduling.annotation.Async;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
+
+import com.loadpulse.api.application.dto.LoadTestResult;
+import com.loadpulse.api.domain.model.LoadTestConfig;
 
 @Service
 public class LoadTestWorker {
 
+    private static final Logger log = LoggerFactory.getLogger(LoadTestWorker.class);
+
     private final LoadTestEngine engine;
     private final LoadTestRunPersistence persistence;
 
-    public LoadTestWorker(
-            LoadTestEngine engine,
-            LoadTestRunPersistence persistence) {
-
+    public LoadTestWorker( LoadTestEngine engine, LoadTestRunPersistence persistence) {
         this.engine = engine;
         this.persistence = persistence;
     }
 
-    @Async("loadTestExecutor")
-    @TransactionalEventListener(
-        phase = TransactionPhase.AFTER_COMMIT
-    )
-    public void execute(LoadTestStartedEvent event) {
-
-        Long runId = event.runId();
-
+    public void execute(Long runId, LoadTestConfig config) {
         try {
-
-            var config = persistence.findConfig(runId);
-
-            var result = engine.execute(config);
-
+            LoadTestResult result = engine.execute(config);
             persistence.complete(runId, result);
-
+            log.info("Load test completed: runId={}", runId);
         } catch (Exception e) {
-
+            log.error("Load test failed: runId={}", runId, e);
             persistence.fail(runId, e.getMessage());
         }
     }
