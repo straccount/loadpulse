@@ -36,32 +36,32 @@ public class LoadTestRequestConsumer {
         try {
             JsonNode event = jsonMapper.readTree(record.value());
 
-            JsonNode eventType = event.path("eventType");
-            JsonNode runIdNode = event.path("runId");
-
-            if (!"LOAD_TEST_REQUESTED".equals(eventType.asText()) || !runIdNode.isIntegralNumber() || !runIdNode.canConvertToLong() || runIdNode.longValue() <= 0) {
-                log.warn( "Invalid Kafka event: offset={}, payload={}", record.offset(), record.value() );
-                return;
+            if (event == null
+                    || !"LOAD_TEST_REQUESTED".equals(
+                            event.path("eventType").asText())
+                    || !event.path("runId").isIntegralNumber()
+                    || !event.path("runId").canConvertToLong()
+                    || event.path("runId").longValue() <= 0) {
+                throw new IllegalArgumentException( "Invalid load test event" );
             }
 
-            runId = runIdNode.longValue();
-
+            runId = event.path("runId").longValue();
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
-            log.warn("Malformed Kafka event: offset={}", record.offset(), e);
-            return;
+            throw new IllegalArgumentException( "Malformed Kafka event", e );
         }
 
         try {
             var config = persistence.claim(runId);
             if (config.isEmpty()) {
-                log.info( "Duplicate or already started execution ignored: runId={}", runId );
+                log.info( "Duplicate execution ignored: runId={}", runId );
                 return;
             }
-            log.info("Starting load test from Kafka: runId={}", runId);
-            worker.execute(runId, config.get());
 
+            worker.execute(runId, config.get());
         } catch (LoadTestRunNotFoundException e) {
-            log.warn("Unknown load test run: runId={}", runId);
+            throw new IllegalArgumentException( "Unknown load test run: " + runId, e );
         }
     }
 }
